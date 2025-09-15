@@ -167,6 +167,7 @@ Context::Context(QObject *parent)
     }
 
     m_depthBuffer = qgetenv("CUSTOMCONTEXT_NO_DEPTH_BUFFER").isEmpty();
+    m_useStencil = qEnvironmentVariableIsEmpty("CUSTOMCONTEXT_NO_STENCIL_BUFFER");
 
 #ifdef CUSTOMCONTEXT_ANIMATIONDRIVER
     m_animationDriver = qgetenv("CUSTOMCONTEXT_NO_ANIMATIONDRIVER").isEmpty();
@@ -206,6 +207,7 @@ Context::Context(QObject *parent)
     qDebug("CustomContext created:");
     qDebug(" - multisampling: %s, samples=%d", m_useMultisampling ? "yes" : "no", m_sampleCount);
     qDebug(" - depth buffer: %s", m_depthBuffer ? "yes" : "no");
+    qDebug(" - stencil buffer: %s", m_useStencil ? "yes" : "no");
 
 #ifdef PROGRAM_BINARY
     qDebug(" - program binary: yes");
@@ -386,12 +388,19 @@ void RenderContext::invalidate()
 #ifdef CUSTOMCONTEXT_SURFACEFORMAT
 QSurfaceFormat Context::defaultSurfaceFormat() const
 {
-    QSurfaceFormat format;
-    format.setStencilBufferSize(8);
-    if (m_depthBuffer)
+    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+    if (m_depthBuffer && format.depthBufferSize() == -1)
         format.setDepthBufferSize(24);
-    if (m_useMultisampling)
+    else if (!m_depthBuffer)
+        format.setDepthBufferSize(0);
+    if (m_useStencil && format.stencilBufferSize() == -1)
+        format.setStencilBufferSize(8);
+    else if (!m_useStencil)
+        format.setStencilBufferSize(0);
+    if (m_useMultisampling && format.samples() == -1)
         format.setSamples(m_sampleCount);
+    else if (!m_useMultisampling)
+        format.setSamples(0);
     format.setAlphaBufferSize(8);
     return format;
 }

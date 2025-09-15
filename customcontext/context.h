@@ -165,6 +165,7 @@ private:
     int m_sampleCount;
     uint m_useMultisampling : 1;
     uint m_depthBuffer : 1;
+    uint m_useStencil : 1;
 
 #ifdef CUSTOMCONTEXT_NONPRESERVEDTEXTURE
     bool m_nonPreservedTexture;
