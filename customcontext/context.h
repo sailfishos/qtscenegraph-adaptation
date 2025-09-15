@@ -166,6 +166,8 @@ private:
     uint m_useMultisampling : 1;
     uint m_depthBuffer : 1;
     uint m_useStencil : 1;
+    uint m_disableVSync: 1;
+    uint m_enableDebug: 1;
 
 #ifdef CUSTOMCONTEXT_NONPRESERVEDTEXTURE
     bool m_nonPreservedTexture;
