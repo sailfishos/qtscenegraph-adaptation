@@ -166,7 +166,12 @@ Context::Context(QObject *parent)
             m_sampleCount = override;
     }
 
-    m_depthBuffer = qgetenv("CUSTOMCONTEXT_NO_DEPTH_BUFFER").isEmpty();
+    m_depthBuffer = qEnvironmentVariableIsEmpty("QSG_NO_DEPTH_BUFFER") &&
+                    qEnvironmentVariableIsEmpty("CUSTOMCONTEXT_NO_DEPTH_BUFFER");
+    m_useStencil = qEnvironmentVariableIsEmpty("QSG_NO_STENCIL_BUFFER") &&
+                   qEnvironmentVariableIsEmpty("CUSTOMCONTEXT_NO_STENCIL_BUFFER");
+    m_disableVSync = qEnvironmentVariableIsSet("QSG_NO_VSYNC");
+    m_enableDebug = qEnvironmentVariableIsSet("QSG_OPENGL_DEBUG");
 
 #ifdef CUSTOMCONTEXT_ANIMATIONDRIVER
     m_animationDriver = qgetenv("CUSTOMCONTEXT_NO_ANIMATIONDRIVER").isEmpty();
@@ -206,6 +211,9 @@ Context::Context(QObject *parent)
     qDebug("CustomContext created:");
     qDebug(" - multisampling: %s, samples=%d", m_useMultisampling ? "yes" : "no", m_sampleCount);
     qDebug(" - depth buffer: %s", m_depthBuffer ? "yes" : "no");
+    qDebug(" - stencil buffer: %s", m_useStencil ? "yes" : "no");
+    qDebug(" - v-sync: %s", !m_disableVSync ? "yes" : "no");
+    qDebug(" - debug: %s", m_enableDebug ? "yes" : "no");
 
 #ifdef PROGRAM_BINARY
     qDebug(" - program binary: yes");
@@ -386,13 +394,25 @@ void RenderContext::invalidate()
 #ifdef CUSTOMCONTEXT_SURFACEFORMAT
 QSurfaceFormat Context::defaultSurfaceFormat() const
 {
-    QSurfaceFormat format;
-    format.setStencilBufferSize(8);
-    if (m_depthBuffer)
+    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+    if (m_depthBuffer && format.depthBufferSize() == -1)
         format.setDepthBufferSize(24);
-    if (m_useMultisampling)
+    else if (!m_depthBuffer)
+        format.setDepthBufferSize(0);
+    if (m_useStencil && format.stencilBufferSize() == -1)
+        format.setStencilBufferSize(8);
+    else if (!m_useStencil)
+        format.setStencilBufferSize(0);
+    if (m_useMultisampling && format.samples() == -1)
         format.setSamples(m_sampleCount);
-    format.setAlphaBufferSize(8);
+    else if (!m_useMultisampling)
+        format.setSamples(0);
+    if (QQuickWindow::hasDefaultAlphaBuffer())
+        format.setAlphaBufferSize(8);
+    if (m_disableVSync) // swapInterval defaults to 1, it has no -1 special value
+        format.setSwapInterval(0);
+    if (m_enableDebug)
+        format.setOption(QSurfaceFormat::DebugContext);
     return format;
 }
 #endif
