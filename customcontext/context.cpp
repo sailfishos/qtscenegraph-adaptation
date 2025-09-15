@@ -401,7 +401,8 @@ QSurfaceFormat Context::defaultSurfaceFormat() const
         format.setSamples(m_sampleCount);
     else if (!m_useMultisampling)
         format.setSamples(0);
-    format.setAlphaBufferSize(8);
+    if (QQuickWindow::hasDefaultAlphaBuffer())
+        format.setAlphaBufferSize(8);
     return format;
 }
 #endif
