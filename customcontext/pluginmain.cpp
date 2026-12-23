@@ -55,9 +55,11 @@ QStringList ContextPlugin::keys() const
 
 QSGContext *ContextPlugin::create(const QString &) const
 {
+    // The caller takes ownership and deletes the context, so each one needs its own.
+    CustomContext::Context *context = new CustomContext::Context();
     if (!instance)
-        instance = new CustomContext::Context();
-    return instance;
+        instance = context;
+    return context;
 }
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 8, 0)
@@ -72,7 +74,7 @@ QQuickTextureFactory *ContextPlugin::createTextureFactoryFromImage(const QImage 
     return instance ? instance->createTextureFactory(image) : 0;
 }
 
-CustomContext::Context *ContextPlugin::instance = 0;
+QPointer<CustomContext::Context> ContextPlugin::instance;
 
 
 

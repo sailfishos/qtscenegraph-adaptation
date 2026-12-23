@@ -45,6 +45,7 @@
 #include <private/qsgcontext_p.h>
 #include <private/qsgcontextplugin_p.h>
 
+#include <QPointer>
 #include <qplugin.h>
 
 #include "context.h"
@@ -65,7 +66,7 @@ public:
 #endif
     QQuickTextureFactory *createTextureFactoryFromImage(const QImage &image);
 
-    static CustomContext::Context *instance;
+    static QPointer<CustomContext::Context> instance;
 };
 
 #endif // PLUGINMAIN_H
